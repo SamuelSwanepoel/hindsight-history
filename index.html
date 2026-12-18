@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hindsight · Grade 12 History Revision</title>
+<style>
+  :root {
+    --bg: #faf9f7;
+    --surface: #ffffff;
+    --text: #1c1c1e;
+    --muted: #6b6b70;
+    --line: #e6e4e0;
+    --accent: #1f3a5f;
+    --accent-soft: #e9eef5;
+    --good: #2e7d4f;
+    --good-soft: #e8f3ec;
+    --bad: #b3261e;
+    --bad-soft: #fbeceb;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --surface: #1c1c1f; --text: #ececee; --muted: #9a9aa0;
+      --line: #2c2c30; --accent: #8fb2e0; --accent-soft: #1f2a38;
+      --good: #6cc391; --good-soft: #17271e; --bad: #ef8a83; --bad-soft: #2c1918;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 16px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  header { border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: baseline; justify-content: space-between; padding-top: 22px; padding-bottom: 18px; }
+  .brand { font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; }
+  .brand span { color: var(--muted); font-family: var(--sans); font-size: 13px; font-weight: 400; margin-left: 10px; letter-spacing: 0.02em; }
+  main { padding: 48px 0 80px; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: 40px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 12px; }
+  .lede { color: var(--muted); font-size: 18px; margin: 0 0 40px; max-width: 560px; }
+  .eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 40px 0 12px; }
+  .list { border-top: 1px solid var(--line); }
+  .topic {
+    display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 12px;
+    padding: 18px 4px; border-bottom: 1px solid var(--line); cursor: pointer;
+    background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%;
+    text-align: left; font: inherit; color: inherit; transition: background .15s;
+  }
+  .topic:hover, .topic:focus-visible { background: var(--accent-soft); outline: none; }
+  .topic .code { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .topic .name { font-weight: 500; }
+  .topic .years { color: var(--muted); font-size: 14px; }
+  .topic .best { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .topic .best.done { color: var(--good); }
+  .mixed { margin-top: 40px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    font: inherit; font-size: 15px; font-weight: 500; padding: 12px 22px; border-radius: 8px;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--bg); cursor: pointer;
+    transition: opacity .15s;
+  }
+  .btn:hover { opacity: .88; }
+  .btn.ghost { background: transparent; color: var(--accent); }
+  .btn:disabled { opacity: .35; cursor: default; }
+
+  /* Quiz */
+  .quiz-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+  .bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 40px; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .3s ease; }
+  .question { font-family: var(--serif); font-size: 26px; line-height: 1.3; font-weight: 500; letter-spacing: -0.01em; margin: 0 0 28px; }
+  .options { display: grid; gap: 10px; }
+  .opt {
+    display: flex; gap: 14px; align-items: flex-start; text-align: left; width: 100%;
+    font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 10px; padding: 15px 18px; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .key { flex: none; width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--good); background: var(--good-soft); }
+  .opt.correct .key { border-color: var(--good); color: var(--good); }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .opt.wrong .key { border-color: var(--bad); color: var(--bad); }
+  .opt.dim { opacity: .55; }
+  .feedback { margin-top: 24px; padding: 18px 20px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 8px 8px 0; display: none; }
+  .feedback.show { display: block; }
+  .feedback strong { display: block; margin-bottom: 4px; }
+  .feedback.ok strong { color: var(--good); }
+  .feedback.no strong { color: var(--bad); }
+  .feedback p { margin: 0; color: var(--muted); }
+  .actions { margin-top: 28px; display: flex; justify-content: space-between; align-items: center; }
+  .hint { font-size: 13px; color: var(--muted); }
+  .link { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Results */
+  .score { font-family: var(--serif); font-size: 72px; line-height: 1; font-weight: 500; letter-spacing: -0.03em; margin: 8px 0 6px; }
+  .verdict { color: var(--muted); font-size: 18px; margin: 0 0 36px; }
+  .review { border-top: 1px solid var(--line); margin-top: 40px; }
+  .review-item { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .review-item .q { font-weight: 500; margin-bottom: 6px; }
+  .review-item .a { font-size: 14px; color: var(--muted); }
+  .review-item .a b { color: var(--good); font-weight: 500; }
+  .review-item .a s { color: var(--bad); }
+
+  footer { border-top: 1px solid var(--line); }
+  footer .wrap { padding-top: 20px; padding-bottom: 28px; font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 560px) {
+    h1 { font-size: 32px; }
+    .question { font-size: 22px; }
+    .topic { grid-template-columns: 44px 1fr; }
+    .topic .best { grid-column: 2; }
+    .brand span { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand" id="home">Hindsight <span>Grade 12 History Revision</span></div>
+    <div class="hint" id="headerNote">CAPS · Papers 1 &amp; 2</div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<footer>
+  <div class="wrap">Content questions for revision. In the exam, also practise source-based questions and essays.</div>
+</footer>
+
+<script>
+const TOPICS = [
+  { id: "p1q1", paper: 1, code: "P1 Q1", name: "The Cold War", years: "1945–1991", qs: [
+    { q: "At which 1945 conference did Roosevelt, Churchill and Stalin agree to divide Germany into four zones of occupation?", o: ["Yalta", "Potsdam", "Geneva", "Tehran"], a: 0, e: "At Yalta (February 1945) the 'Big Three' agreed to divide Germany and Berlin into four zones controlled by the USA, Britain, France and the USSR." },
+    { q: "In his 1946 speech at Fulton, Missouri, Winston Churchill described the division of Europe as…", o: ["An Iron Curtain", "A Bamboo Curtain", "A Domino Effect", "A Cold Front"], a: 0, e: "Churchill said 'an iron curtain has descended across the Continent', describing Soviet control over Eastern Europe." },
+    { q: "What was the main aim of the Truman Doctrine (1947)?", o: ["To contain the spread of communism", "To rebuild Germany's industries", "To create the United Nations", "To end the arms race"], a: 0, e: "Truman promised to support 'free peoples' resisting communism, starting with aid to Greece and Turkey. This policy became known as containment." },
+    { q: "How did the USSR respond economically to the Marshall Plan?", o: ["It created Comecon (1949)", "It joined the Marshall Plan", "It formed NATO", "It built the Berlin Wall"], a: 0, e: "Stalin saw Marshall Aid as 'dollar imperialism' and set up Comecon to coordinate the economies of the Eastern Bloc." },
+    { q: "How did the Western Allies respond to the Berlin Blockade (1948–1949)?", o: ["The Berlin Airlift", "An invasion of East Germany", "Building the Berlin Wall", "Withdrawing from Berlin"], a: 0, e: "For about 11 months the West flew food and fuel into West Berlin. Stalin lifted the blockade in May 1949." },
+    { q: "Which military alliance did the USA and Western European countries form in 1949?", o: ["NATO", "The Warsaw Pact", "SEATO", "Comecon"], a: 0, e: "The North Atlantic Treaty Organisation (NATO) was a collective defence alliance against possible Soviet aggression." },
+    { q: "The Warsaw Pact was formed in 1955 mainly in response to…", o: ["West Germany joining NATO", "The Cuban Revolution", "The Korean War ending", "The death of Stalin"], a: 0, e: "When West Germany was admitted to NATO in 1955, the USSR formed the Warsaw Pact with its Eastern European satellite states." },
+    { q: "What was the Bay of Pigs invasion (1961)?", o: ["A failed CIA-backed invasion of Cuba by Cuban exiles", "A Soviet invasion of Cuba", "A US naval blockade of Cuba", "Castro's seizure of power in 1959"], a: 0, e: "The invasion failed badly. It embarrassed Kennedy and pushed Castro closer to the USSR." },
+    { q: "How did President Kennedy first respond to the discovery of Soviet missiles in Cuba in October 1962?", o: ["He placed a naval 'quarantine' (blockade) around Cuba", "He launched air strikes on Cuba", "He invaded Cuba", "He ignored the missiles"], a: 0, e: "Kennedy chose a naval quarantine to stop more Soviet weapons reaching Cuba, giving both sides time to negotiate." },
+    { q: "How was the Cuban Missile Crisis resolved?", o: ["The USSR removed its missiles; the USA promised not to invade Cuba and secretly removed missiles from Turkey", "The USA invaded Cuba", "Castro was removed from power", "The UN took control of Cuba"], a: 0, e: "Khrushchev withdrew the missiles. In return Kennedy publicly promised not to invade Cuba and secretly agreed to remove US Jupiter missiles from Turkey. A hotline was later set up between Washington and Moscow." }
+  ]},
+  { id: "p1q3", paper: 1, code: "P1 Q3", name: "The Civil Rights Movement", years: "1950s–1960s", qs: [
+    { q: "What did the Supreme Court rule in Brown v. Board of Education (1954)?", o: ["Segregation in public schools was unconstitutional", "Black Americans could vote", "Buses had to be desegregated", "Separate but equal was legal"], a: 0, e: "The ruling overturned 'separate but equal' in public education, but many Southern states resisted putting it into practice." },
+    { q: "Whose arrest in December 1955 sparked the Montgomery Bus Boycott?", o: ["Rosa Parks", "Ella Baker", "Coretta Scott King", "Fannie Lou Hamer"], a: 0, e: "Rosa Parks refused to give up her bus seat to a white passenger. The boycott lasted 381 days and made Martin Luther King Jr. a national figure." },
+    { q: "In 1957 President Eisenhower sent federal troops to Little Rock, Arkansas, to…", o: ["Protect nine Black students entering Central High School", "Break up the Freedom Rides", "Stop the March on Washington", "Arrest Martin Luther King Jr."], a: 0, e: "The 'Little Rock Nine' were blocked by the Arkansas governor and white mobs. Eisenhower sent the 101st Airborne Division to enforce desegregation." },
+    { q: "Where did the 1960 Greensboro sit-in take place?", o: ["A Woolworth's lunch counter", "A city bus", "A university lecture hall", "A church"], a: 0, e: "Four Black students sat at a whites-only lunch counter. Sit-ins quickly spread across the South and led to the founding of SNCC." },
+    { q: "What did the Freedom Rides (1961) challenge?", o: ["Segregation in interstate bus travel and terminals", "Segregation in schools", "Voting restrictions", "Housing discrimination"], a: 0, e: "Organised by CORE, Black and white activists rode buses through the South. They were violently attacked, for example at Anniston and Birmingham, Alabama." },
+    { q: "At which 1963 event did Martin Luther King Jr. give his 'I Have a Dream' speech?", o: ["The March on Washington", "The Selma march", "The Birmingham campaign", "The Montgomery Bus Boycott"], a: 0, e: "About 250,000 people gathered at the Lincoln Memorial on 28 August 1963 to demand jobs and freedom." },
+    { q: "Which law, signed by President Lyndon B. Johnson, outlawed segregation in public places and discrimination in employment?", o: ["The Civil Rights Act of 1964", "The Voting Rights Act of 1965", "The Fair Housing Act of 1968", "The 14th Amendment"], a: 0, e: "The Civil Rights Act of 1964 was a major victory for the movement, passed after Kennedy's assassination." },
+    { q: "The Selma to Montgomery marches (1965) led directly to which law?", o: ["The Voting Rights Act of 1965", "The Civil Rights Act of 1964", "The Brown ruling", "The Fair Housing Act"], a: 0, e: "Police attacked marchers on 'Bloody Sunday' at the Edmund Pettus Bridge. National outrage pushed Congress to pass the Voting Rights Act." },
+    { q: "Who popularised the slogan 'Black Power' in 1966?", o: ["Stokely Carmichael", "Martin Luther King Jr.", "Thurgood Marshall", "John F. Kennedy"], a: 0, e: "Carmichael of SNCC called for Black pride, self-reliance and self-defence instead of only non-violent integration." },
+    { q: "The Black Panther Party was founded in Oakland in 1966 by…", o: ["Huey Newton and Bobby Seale", "Malcolm X and Elijah Muhammad", "Martin Luther King Jr. and Ralph Abernathy", "Rosa Parks and E.D. Nixon"], a: 0, e: "The Panthers ran armed patrols against police brutality and community programmes such as free breakfasts for children." }
+  ]},
+  { id: "p1q4", paper: 1, code: "P1 Q4", name: "The Vietnam War", years: "1954–1976", qs: [
+    { q: "Which 1954 battle ended French colonial rule in Indochina?", o: ["Dien Bien Phu", "Khe Sanh", "Hue", "Ia Drang"], a: 0, e: "The Viet Minh under General Giap defeated the French at Dien Bien Phu in May 1954." },
+    { q: "Where did the Geneva Accords (1954) temporarily divide Vietnam?", o: ["The 17th parallel", "The 38th parallel", "The Mekong River", "The 49th parallel"], a: 0, e: "Vietnam was divided at the 17th parallel. Elections to reunify the country were planned for 1956 but never held." },
+    { q: "What did the 'domino theory' claim?", o: ["If one country fell to communism, its neighbours would follow", "Vietnam would win quickly", "Bombing would force North Vietnam to surrender", "China would invade the USA"], a: 0, e: "US leaders believed that losing South Vietnam would lead to communism spreading through Southeast Asia. This was used to justify US involvement." },
+    { q: "Who led communist North Vietnam?", o: ["Ho Chi Minh", "Ngo Dinh Diem", "Pol Pot", "Mao Zedong"], a: 0, e: "Ho Chi Minh led the Viet Minh and then North Vietnam. Ngo Dinh Diem led US-backed South Vietnam until 1963." },
+    { q: "What did the Gulf of Tonkin Resolution (1964) allow?", o: ["President Johnson could escalate US military action without a declaration of war", "US troops were withdrawn from Vietnam", "Vietnam was reunified", "Peace talks began in Paris"], a: 0, e: "After a reported attack on US ships, Congress gave Johnson broad powers. Large-scale bombing (Operation Rolling Thunder) and ground troops followed in 1965." },
+    { q: "What was the Ho Chi Minh Trail?", o: ["A supply route from North Vietnam through Laos and Cambodia", "A US bombing campaign", "A peace treaty", "A river in Saigon"], a: 0, e: "The trail carried soldiers and supplies to the Viet Cong in the South. The US bombed it heavily but never closed it." },
+    { q: "Why was the Tet Offensive (1968) a turning point?", o: ["Although a military defeat for the communists, it turned US public opinion against the war", "It was a major US military defeat", "It ended the war", "It brought China into the war"], a: 0, e: "Surprise attacks on over 100 cities shocked Americans who had been told the war was being won. Anti-war protests grew." },
+    { q: "Which 1968 event, in which US soldiers killed hundreds of unarmed villagers, increased anti-war feeling?", o: ["The My Lai massacre", "The Tet Offensive", "Operation Rolling Thunder", "The Kent State shootings"], a: 0, e: "When news of My Lai became public in 1969, it shocked Americans and damaged support for the war." },
+    { q: "What was President Nixon's policy of 'Vietnamisation'?", o: ["Withdrawing US troops and handing the fighting to the South Vietnamese army", "Sending more US troops", "Invading North Vietnam", "Negotiating with China only"], a: 0, e: "Nixon reduced US troop numbers while training and arming the ARVN. The Paris Peace Accords (1973) ended direct US involvement." },
+    { q: "In which year did Saigon fall to North Vietnamese forces?", o: ["1975", "1973", "1968", "1976"], a: 0, e: "Saigon fell on 30 April 1975 and was renamed Ho Chi Minh City. Vietnam was officially reunified in 1976." }
+  ]},
+  { id: "p1q5", paper: 1, code: "P1 Q5", name: "The Congo / Zaire", years: "1960–1997", qs: [
+    { q: "From which colonial power did the Congo gain independence on 30 June 1960?", o: ["Belgium", "France", "Portugal", "Britain"], a: 0, e: "The Belgians left with very little preparation. There were very few Congolese university graduates or trained administrators." },
+    { q: "Who was the first Prime Minister of the independent Congo?", o: ["Patrice Lumumba", "Joseph Kasavubu", "Moise Tshombe", "Mobutu Sese Seko"], a: 0, e: "Lumumba was a nationalist and leader of the MNC. Joseph Kasavubu became President." },
+    { q: "Which mineral-rich province broke away under Moise Tshombe in July 1960?", o: ["Katanga", "Kasai", "Kivu", "Kinshasa"], a: 0, e: "Katanga's secession was backed by Belgian mining interests. UN forces ended it in 1963." },
+    { q: "Why did the West see Patrice Lumumba as a threat?", o: ["He turned to the USSR for help, raising fears of communism", "He supported Belgian rule", "He refused independence", "He joined NATO"], a: 0, e: "When the UN would not help him crush the secession, Lumumba asked the USSR for aid. The USA and Belgium feared the Congo would fall under Soviet influence. He was murdered in January 1961." },
+    { q: "In which year did Joseph-Désiré Mobutu seize power in a coup?", o: ["1965", "1960", "1971", "1997"], a: 0, e: "Mobutu took power in November 1965 and ruled as a dictator for over 30 years, with Western support." },
+    { q: "In 1971 Mobutu renamed the country…", o: ["Zaire", "Katanga", "The Democratic Republic of the Congo", "Kinshasa"], a: 0, e: "The renaming was part of his 'Authenticité' campaign." },
+    { q: "What was Mobutu's policy of 'Authenticité'?", o: ["A campaign to replace colonial culture and names with African ones", "Nationalising foreign businesses", "Holding free elections", "Allying with the USSR"], a: 0, e: "Cities and people were given African names. Mobutu became Mobutu Sese Seko, and Western suits were replaced by the 'abacost'." },
+    { q: "What was 'Zairianisation' (1973)?", o: ["Taking foreign-owned businesses and giving them to Zairians, often Mobutu's allies", "A literacy campaign", "A new constitution", "Building roads and railways"], a: 0, e: "Many businesses were given to political supporters who ran them badly, which damaged the economy." },
+    { q: "Which term best describes Mobutu's government, where state wealth was stolen by the ruling elite?", o: ["Kleptocracy", "Democracy", "Socialism", "Federalism"], a: 0, e: "Mobutu became one of the richest men in the world while most Zairians lived in poverty." },
+    { q: "Who overthrew Mobutu in 1997?", o: ["Laurent-Désiré Kabila", "Joseph Kasavubu", "Moise Tshombe", "Etienne Tshisekedi"], a: 0, e: "Kabila's AFDL rebels, backed by Rwanda and Uganda, took Kinshasa in May 1997. The country was renamed the Democratic Republic of the Congo." }
+  ]},
+  { id: "p2q1", paper: 2, code: "P2 Q1", name: "The Crisis of Apartheid", years: "1980s", qs: [
+    { q: "What was P.W. Botha's 'Total Strategy' a response to?", o: ["A perceived 'total onslaught' by communist and liberation forces", "The 1976 Soweto uprising only", "The end of the Cold War", "International sports boycotts only"], a: 0, e: "Botha combined military action, security crackdowns and limited reforms against what he called a 'total onslaught'." },
+    { q: "Which group was excluded from the Tricameral Parliament (1984)?", o: ["Black Africans", "Coloured people", "Indian people", "White people"], a: 0, e: "The parliament had separate houses for whites, coloureds and Indians. Excluding black Africans caused widespread resistance." },
+    { q: "The United Democratic Front (UDF) was launched in 1983 to oppose…", o: ["The Tricameral Parliament and the new constitution", "The Freedom Charter", "The TRC", "The end of conscription"], a: 0, e: "The UDF was launched in Mitchells Plain, Cape Town, in August 1983. It united hundreds of civic, church, student and worker organisations." },
+    { q: "Which trade union federation was formed in 1985?", o: ["COSATU", "SACTU", "FOSATU", "NUM"], a: 0, e: "The Congress of South African Trade Unions combined workers' rights with the political struggle against apartheid." },
+    { q: "What was the effect of Botha's 'Rubicon' speech in August 1985?", o: ["He failed to announce real reforms, and the rand collapsed as investors withdrew", "He released Nelson Mandela", "He unbanned the ANC", "He ended the State of Emergency"], a: 0, e: "Expectations of major reform were disappointed. Banks called in loans and international pressure grew." },
+    { q: "In 1985 the ANC called on people to…", o: ["Make the townships ungovernable", "Join the Tricameral Parliament", "Support Total Strategy", "Accept homeland independence"], a: 0, e: "Rent boycotts, consumer boycotts, strikes and the removal of state-appointed councillors made many townships ungovernable." },
+    { q: "Which law, passed by the US Congress over President Reagan's veto in 1986, imposed sanctions on South Africa?", o: ["The Comprehensive Anti-Apartheid Act", "The Civil Rights Act", "The Sullivan Principles", "The Marshall Plan"], a: 0, e: "The act banned new US investment and many imports from South Africa, adding to the economic crisis." },
+    { q: "Who were the Cradock Four?", o: ["Anti-apartheid activists murdered by the security police in 1985", "Four ministers in Botha's cabinet", "Four student leaders in 1976", "The first TRC commissioners"], a: 0, e: "Matthew Goniwe and three fellow activists were abducted and killed. Their funeral became a huge political rally, and a State of Emergency was declared the same day." },
+    { q: "What did the End Conscription Campaign (1983) oppose?", o: ["Compulsory military service for white men", "Sanctions against South Africa", "The UDF", "The release of Mandela"], a: 0, e: "The ECC showed growing white opposition to using the army in the townships and in Namibia and Angola." },
+    { q: "What was the Dakar meeting (1987)?", o: ["Talks between mainly Afrikaner South Africans and the ANC in exile", "A UN sanctions conference", "The founding of the UDF", "A meeting between Botha and Mandela"], a: 0, e: "Led by Frederik van Zyl Slabbert and IDASA, it was one of several meetings that prepared the way for negotiations." }
+  ]},
+  { id: "p2q2", paper: 2, code: "P2 Q2", name: "The Truth and Reconciliation Commission", years: "1995–1998", qs: [
+    { q: "Which act of Parliament established the TRC?", o: ["The Promotion of National Unity and Reconciliation Act (1995)", "The Interim Constitution (1993)", "The Population Registration Act", "The Bantu Education Act"], a: 0, e: "The act set up the TRC to investigate gross human rights violations and promote national unity." },
+    { q: "Who chaired the TRC?", o: ["Archbishop Desmond Tutu", "Nelson Mandela", "F.W. de Klerk", "Thabo Mbeki"], a: 0, e: "Desmond Tutu chaired the commission, with Dr Alex Boraine as deputy chairperson." },
+    { q: "Which of these was NOT one of the TRC's three committees?", o: ["The War Crimes Prosecution Committee", "The Human Rights Violations Committee", "The Amnesty Committee", "The Reparation and Rehabilitation Committee"], a: 0, e: "The TRC was not a court and did not prosecute. Its three committees dealt with human rights violations, amnesty, and reparation and rehabilitation." },
+    { q: "Which period of history did the TRC investigate?", o: ["1960 to 1994", "1948 to 1994", "1976 to 1990", "1910 to 1994"], a: 0, e: "The mandate ran from March 1960 (the Sharpeville massacre) to May 1994." },
+    { q: "What did perpetrators have to do to be granted amnesty?", o: ["Make full disclosure and show their acts were politically motivated", "Pay compensation to victims", "Apologise publicly only", "Serve a prison sentence"], a: 0, e: "An apology was not required. Full disclosure and a political motive were the key conditions." },
+    { q: "The TRC was based mainly on which type of justice?", o: ["Restorative justice", "Retributive justice", "Military justice", "Natural justice"], a: 0, e: "Restorative justice aims to heal relationships and uncover the truth, rather than mainly punish. This links to the idea of ubuntu." },
+    { q: "What happened to the amnesty applications of the police officers involved in Steve Biko's death?", o: ["Amnesty was refused", "Amnesty was granted", "They never applied", "They were jailed by the TRC"], a: 0, e: "The Amnesty Committee found they had not made full disclosure and that the killing was not shown to be politically motivated." },
+    { q: "Amy Biehl, whose killers were granted amnesty, was…", o: ["An American student killed in Gugulethu in 1993", "A TRC commissioner", "A UDF leader", "A journalist killed in 1976"], a: 0, e: "Her parents supported the amnesty and set up a foundation that later employed two of the men convicted." },
+    { q: "Which former State President refused to appear before the TRC?", o: ["P.W. Botha", "F.W. de Klerk", "Nelson Mandela", "B.J. Vorster"], a: 0, e: "Botha called the TRC a 'circus' and refused to testify. Critics saw this as a weakness of the process." },
+    { q: "Which is a common criticism of the TRC?", o: ["Many victims received little reparation, while perpetrators could avoid prosecution", "It punished too many people", "It was run by foreign judges", "It ignored apartheid entirely"], a: 0, e: "Others praised it for uncovering the truth and helping a peaceful transition. In essays, use evidence from both sides." }
+  ]},
+  { id: "p2q4", paper: 2, code: "P2 Q4", name: "The Black Consciousness Movement", years: "1970s", qs: [
+    { q: "Who was the leading figure of the Black Consciousness Movement?", o: ["Steve Biko", "Nelson Mandela", "Robert Sobukwe", "Oliver Tambo"], a: 0, e: "Steve Biko developed and spread BC ideas as a student leader and writer." },
+    { q: "SASO was formed when black students broke away from which multiracial student organisation?", o: ["NUSAS", "SSRC", "COSAS", "SANSCO"], a: 0, e: "Biko argued that white liberals dominated NUSAS and that black students needed their own organisation. SASO was launched in 1969." },
+    { q: "Which best summarises Black Consciousness philosophy?", o: ["Psychological liberation, black pride and self-reliance", "Armed struggle led by white allies", "Separate development", "Co-operation with the homeland governments"], a: 0, e: "Biko said 'the most potent weapon in the hands of the oppressor is the mind of the oppressed'." },
+    { q: "In BC thinking, the term 'black' included…", o: ["Africans, coloureds and Indians", "Only black Africans", "Only students", "All South Africans"], a: 0, e: "'Black' described everyone oppressed by apartheid, to build unity among those groups." },
+    { q: "Which political organisation was formed in 1972 to spread BC ideas beyond students?", o: ["The Black People's Convention (BPC)", "The UDF", "The PAC", "COSATU"], a: 0, e: "The BPC took BC to the wider community. Black Community Programmes ran projects such as the Zanempilo clinic." },
+    { q: "Biko's collected writings, including his 'Frank Talk' columns, were published as…", o: ["I Write What I Like", "Long Walk to Freedom", "Cry, the Beloved Country", "Kaffir Boy"], a: 0, e: "Biko wrote under the pen name 'Frank Talk' in the SASO Newsletter." },
+    { q: "What triggered the Soweto Uprising of 16 June 1976?", o: ["Being forced to learn some subjects in Afrikaans", "The death of Steve Biko", "The banning of the ANC", "The Tricameral Parliament"], a: 0, e: "A 1974 decree made Afrikaans a compulsory medium of instruction. BC ideas inspired students to resist." },
+    { q: "Which student leader headed the Soweto Students' Representative Council (SSRC) in 1976?", o: ["Tsietsi Mashinini", "Hector Pieterson", "Cyril Ramaphosa", "Barney Pityana"], a: 0, e: "Mashinini helped organise the march and later went into exile." },
+    { q: "Who took the famous photograph of the dying Hector Pieterson?", o: ["Sam Nzima", "Peter Magubane", "Ernest Cole", "Alf Kumalo"], a: 0, e: "The photograph was published around the world and drew international attention to apartheid." },
+    { q: "How did the state respond after Biko's death in detention in September 1977?", o: ["It banned BC organisations in October 1977", "It released all political prisoners", "It set up the TRC", "It unbanned the ANC"], a: 0, e: "Biko died on 12 September 1977 from injuries suffered in police custody. On 19 October 1977 the state banned 18 BC-linked organisations and The World newspaper." }
+  ]},
+  { id: "p2q6", paper: 2, code: "P2 Q6", name: "The End of the Cold War", years: "1980s", qs: [
+    { q: "In which year did Mikhail Gorbachev become leader of the USSR?", o: ["1985", "1979", "1989", "1991"], a: 0, e: "Gorbachev took over a Soviet Union facing economic stagnation and a costly war in Afghanistan." },
+    { q: "What did Gorbachev's policy of 'glasnost' mean?", o: ["Openness: more freedom of speech and less censorship", "Economic restructuring", "Military build-up", "Closing the borders"], a: 0, e: "Glasnost allowed open criticism, which revealed the system's failures." },
+    { q: "What did 'perestroika' mean?", o: ["Restructuring the Soviet economy", "Openness", "Expanding the Warsaw Pact", "Nuclear disarmament"], a: 0, e: "Perestroika introduced some market elements into the planned economy but failed to solve the USSR's economic problems." },
+    { q: "In which year did Soviet troops complete their withdrawal from Afghanistan?", o: ["1989", "1985", "1979", "1991"], a: 0, e: "The war, which began in 1979, cost many lives and much money. Withdrawal signalled the USSR's weakening power." },
+    { q: "When did the Berlin Wall fall?", o: ["9 November 1989", "3 October 1990", "25 December 1991", "13 August 1961"], a: 0, e: "The fall of the Wall symbolised the collapse of communism in Eastern Europe. Germany reunified in October 1990." },
+    { q: "When was the USSR formally dissolved?", o: ["December 1991", "November 1989", "February 1990", "August 1985"], a: 0, e: "Gorbachev resigned on 25 December 1991, and the USSR split into 15 independent republics." },
+    { q: "How did the collapse of the USSR affect the apartheid government's position?", o: ["Its 'communist threat' argument lost credibility, and Western support weakened", "It gained new Soviet support", "It led directly to the TRC", "It caused the Soweto Uprising"], a: 0, e: "The government could no longer present itself as a bulwark against communism, and the ANC also lost Soviet backing. Both sides had more reason to negotiate." },
+    { q: "In his speech of 2 February 1990, F.W. de Klerk announced…", o: ["The unbanning of the ANC, PAC and SACP", "A new State of Emergency", "The Tricameral Parliament", "South Africa's exit from the UN"], a: 0, e: "He also announced that Nelson Mandela would be released. This opened the way to negotiations." },
+    { q: "On what date was Nelson Mandela released from prison?", o: ["11 February 1990", "2 February 1990", "27 April 1994", "16 June 1976"], a: 0, e: "Mandela walked out of Victor Verster Prison after 27 years in prison." },
+    { q: "Which country gained independence from South Africa in March 1990?", o: ["Namibia", "Angola", "Botswana", "Zimbabwe"], a: 0, e: "After Cuito Cuanavale (1987–88) and the New York Accords (1988), Cuban troops left Angola and Namibia became independent on 21 March 1990." }
+  ]}
+];
+
+const app = document.getElementById("app");
+const store = {
+  get(id) { try { return JSON.parse(localStorage.getItem("hindsight:" + id)); } catch { return null; } },
+  set(id, v) { try { localStorage.setItem("hindsight:" + id, JSON.stringify(v)); } catch {} }
+};
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let state = null;
+
+function home() {
+  state = null;
+  const row = t => {
+    const b = store.get(t.id);
+    const best = b ? `Best ${b}/${t.qs.length}` : "Not started";
+    return `<button class="topic" data-id="${t.id}">
+      <span class="code">${t.code}</span>
+      <span><span class="name">${esc(t.name)}</span><br><span class="years">${t.years}</span></span>
+      <span class="best ${b === t.qs.length ? "done" : ""}">${best}</span>
+    </button>`;
+  };
+  app.innerHTML = `
+    <h1>Revise the history that shaped the modern world.</h1>
+    <p class="lede">Short quizzes on every Grade 12 topic, from the start of the Cold War to the TRC. Choose a topic, answer the questions, and read why each answer is correct.</p>
+    <div class="eyebrow">Paper 1</div>
+    <div class="list">${TOPICS.filter(t => t.paper === 1).map(row).join("")}</div>
+    <div class="eyebrow">Paper 2</div>
+    <div class="list">${TOPICS.filter(t => t.paper === 2).map(row).join("")}</div>
+    <div class="mixed">
+      <button class="btn" data-mix="1">Mixed Paper 1</button>
+      <button class="btn" data-mix="2">Mixed Paper 2</button>
+      <button class="btn ghost" data-mix="all">Everything (20 random)</button>
+    </div>`;
+  app.querySelectorAll(".topic").forEach(el => el.onclick = () => start(TOPICS.find(t => t.id === el.dataset.id)));
+  app.querySelectorAll("[data-mix]").forEach(el => el.onclick = () => startMixed(el.dataset.mix));
+  window.scrollTo(0, 0);
+}
+
+function prep(qs) {
+  return qs.map(x => {
+    const order = shuffle(x.o.map((_, i) => i));
+    return { q: x.q, e: x.e, topic: x.topic, o: order.map(i => x.o[i]), a: order.indexOf(x.a) };
+  });
+}
+
+function start(t) {
+  state = { id: t.id, title: t.name, qs: prep(shuffle(t.qs)), i: 0, score: 0, answered: false, wrong: [] };
+  question();
+}
+
+function startMixed(which) {
+  const pool = TOPICS.filter(t => which === "all" || String(t.paper) === which)
+    .flatMap(t => t.qs.map(q => ({ ...q, topic: t.name })));
+  const title = which === "all" ? "All topics" : `Mixed Paper ${which}`;
+  state = { id: null, title, qs: prep(shuffle(pool).slice(0, 20)), i: 0, score: 0, answered: false, wrong: [] };
+  question();
+}
+
+function question() {
+  const s = state, x = s.qs[s.i];
+  s.answered = false;
+  app.innerHTML = `
+    <div class="quiz-top"><span>${esc(s.title)}${x.topic ? " · " + esc(x.topic) : ""}</span><span>${s.i + 1} / ${s.qs.length}</span></div>
+    <div class="bar"><div style="width:${(s.i / s.qs.length) * 100}%"></div></div>
+    <h2 class="question">${esc(x.q)}</h2>
+    <div class="options">${x.o.map((o, i) => `<button class="opt" data-i="${i}"><span class="key">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+    <div class="feedback" id="fb"></div>
+    <div class="actions">
+      <button class="link" id="quit">Back to topics</button>
+      <button class="btn" id="next" disabled>${s.i === s.qs.length - 1 ? "See results" : "Next question"}</button>
+    </div>
+    <p class="hint" style="margin-top:20px">Tip: press A–D to answer, Enter to continue.</p>`;
+  app.querySelectorAll(".opt").forEach(el => el.onclick = () => answer(+el.dataset.i));
+  document.getElementById("next").onclick = next;
+  document.getElementById("quit").onclick = home;
+  window.scrollTo(0, 0);
+}
+
+function answer(i) {
+  const s = state; if (!s || s.answered) return;
+  s.answered = true;
+  const x = s.qs[s.i], ok = i === x.a;
+  if (ok) s.score++; else s.wrong.push({ q: x.q, yours: x.o[i], right: x.o[x.a] });
+  app.querySelectorAll(".opt").forEach((el, j) => {
+    el.disabled = true;
+    if (j === x.a) el.classList.add("correct");
+    else if (j === i) el.classList.add("wrong");
+    else el.classList.add("dim");
+  });
+  const fb = document.getElementById("fb");
+  fb.className = "feedback show " + (ok ? "ok" : "no");
+  fb.innerHTML = `<strong>${ok ? "Correct" : "Not quite. The answer is " + esc(x.o[x.a])}</strong><p>${esc(x.e)}</p>`;
+  const n = document.getElementById("next"); n.disabled = false; n.focus();
+}
+
+function next() {
+  const s = state; if (!s || !s.answered) return;
+  if (++s.i < s.qs.length) question(); else results();
+}
+
+function results() {
+  const s = state, n = s.qs.length, pct = Math.round((s.score / n) * 100);
+  if (s.id) { const prev = store.get(s.id) || 0; if (s.score > prev) store.set(s.id, s.score); }
+  const verdict = pct >= 80 ? "Excellent. You know this section well." : pct >= 60 ? "Good work. Review the questions you missed below." : pct >= 40 ? "You're getting there. Read through the corrections and try again." : "Keep going. Revise this topic in your notes, then try again.";
+  app.innerHTML = `
+    <div class="eyebrow" style="margin-top:0">${esc(s.title)}</div>
+    <div class="score">${s.score}<span style="color:var(--muted);font-size:36px"> / ${n}</span></div>
+    <p class="verdict">${pct}% · ${verdict}</p>
+    <div class="mixed" style="margin-top:0">
+      <button class="btn" id="again">Try again</button>
+      <button class="btn ghost" id="back">All topics</button>
+    </div>
+    ${s.wrong.length ? `<div class="eyebrow">To review</div><div class="review">${s.wrong.map(w => `
+      <div class="review-item"><div class="q">${esc(w.q)}</div>
+      <div class="a">Correct: <b>${esc(w.right)}</b> &nbsp;·&nbsp; You chose: <s>${esc(w.yours)}</s></div></div>`).join("")}</div>` : ""}`;
+  const t = TOPICS.find(t => t.id === s.id), title = s.title;
+  document.getElementById("again").onclick = () => t ? start(t) : startMixed(title === "All topics" ? "all" : title.slice(-1));
+  document.getElementById("back").onclick = home;
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("home").onclick = home;
+document.addEventListener("keydown", e => {
+  if (!state) return;
+  const k = e.key.toUpperCase(), idx = "ABCD".indexOf(k);
+  if (idx > -1 && k.length === 1 && !state.answered && document.querySelector(".opt")) answer(idx);
+  else if (e.key === "Enter" && state.answered) { e.preventDefault(); next(); }
+});
+
+home();
+</script>
+</body>
+</html>
